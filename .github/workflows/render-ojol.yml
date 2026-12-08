@@ -1,0 +1,206 @@
+# Render Ojol KIT ("The letter that built King Kullen" — Michael Cullen,
+# 02_ojol_telat, 49.95 s, 1061 frames, 1080x1920 @30fps) di GitHub Actions — GRATIS.
+#
+# Adaptasi dari pola render-sliced-bread.yml yang TERBUKTI (repo
+# dinar765y-sketch/sliced-bread-kit, 8 Des 2026: test lolos, full 12/12 job,
+# 24m 50s): repo PUBLIK dapat standard runner (4 vCPU / 16 GB)
+# GRATIS dan TANPA BATAS menit.
+#   - Komposisi "Video" dari Animated Shorts Kit v2, story 02_ojol_telat
+#     (VIDEO=02_ojol_telat — alias @story di remotion.config.ts).
+#   - Script scripts/render-frames-kit.mjs (swangle + disable-dev-shm-usage,
+#     concurrency 2; tanpa inputProps DPR — kit tidak memakai DPR prop).
+#   - Test = 10 frame 25-34 (shot hook: man + NO REPLY sign).
+#   - Full = 12 job paralel, ~130 frame tiap chunk (total 1061 frame).
+#   - Output = frame JPEG per chunk (bukan mp4); stitch + mux narasi
+#     dilakukan lokal dengan public/02_ojol_telat/vo_track.mp3 (49,95 dtk).
+#
+# Cara pakai:
+#   1. Push repo ini (termasuk src/videos/02_ojol_telat/ + workflow ini) ke main.
+#   2. Tab Actions > "Render Ojol KIT chunks" > Run workflow >
+#      mode: test — dulu (10 frame, validasi pipeline).
+#      LIHAT frame 30 di artifact: harus man + NO REPLY sign (shot hook),
+#      BUKAN biru polos.
+#   3. Kalau test lolos, Run workflow > mode: full, chunk_set: all —
+#      12 job paralel, total dinding ~20-30 menit.
+#   4. Download 12 artifact ojol-c01..c12, gabung jadi 1061 frame,
+#      stitch 30fps + mux vo_track.mp3 jadi LETTER-KIT.mp4.
+#
+# TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
+
+name: Render Ojol KIT chunks
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 10 frame di sekitar frame 30 (validasi pipeline); full = 12 rentang paralel, 1061 frame; stills = 1 rentang frame apa pun (input frames) untuk QA stills"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - full
+          - stills
+      frames:
+        description: "mode stills: rentang frame yang di-render, mis. 718-898 (shot july) atau 899-899 (1 frame)"
+        required: false
+        default: "0-69"
+        type: string
+      scale:
+        description: "Skala ukuran output: 1 = 1080x1920; 1.3333 = 1440x2560 (2K)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "1.3333"
+      chunk_set:
+        description: "Gelombang chunk mode full: all = 12 chunk (1080p saja)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - "all"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- Mode test: 1 job, frame 25-34 (shot hook: inventor + mesin) ----
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames 25-34
+        env:
+          VIDEO: 02_ojol_telat
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-test "25-34" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ojol-test
+          path: out/kit/frames-test
+          retention-days: 5
+
+  # ---- Mode stills: 1 job, rentang frame apa pun (input `frames`) ----
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ inputs.frames }}
+        env:
+          VIDEO: 02_ojol_telat
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-stills "${{ inputs.frames }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ojol-stills
+          path: out/kit/frames-stills
+          retention-days: 5
+
+  # ---- Mode full: 12 job paralel, 1061 frame (0..1498) ----
+  render:
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c01"
+            range: "0-88"
+          - chunk: "c02"
+            range: "89-177"
+          - chunk: "c03"
+            range: "178-266"
+          - chunk: "c04"
+            range: "267-355"
+          - chunk: "c05"
+            range: "356-444"
+          - chunk: "c06"
+            range: "445-533"
+          - chunk: "c07"
+            range: "534-622"
+          - chunk: "c08"
+            range: "623-711"
+          - chunk: "c09"
+            range: "712-800"
+          - chunk: "c10"
+            range: "801-889"
+          - chunk: "c11"
+            range: "890-978"
+          - chunk: "c12"
+            range: "979-1060"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ matrix.chunk }} (${{ matrix.range }})
+        env:
+          VIDEO: 02_ojol_telat
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-${{ matrix.chunk }} "${{ matrix.range }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ojol-${{ matrix.chunk }}
+          path: out/kit/frames-${{ matrix.chunk }}
+          retention-days: 5
