@@ -1,0 +1,42 @@
+# Bootstrap: unpack ojol-kit.zip (uploaded via the GitHub web UI) into the
+# repo root and commit everything EXCEPT workflow files (GitHub refuses
+# Actions pushes that create/update workflow files — those are added by hand
+# via the web UI). Run once via Actions > "Unpack upload".
+#
+# PENTING (pelajaran dari barber v4): `git reset` untuk file workflow HARUS
+# dijalankan SETELAH `git add -A` (sebelum commit). Reset SEBELUM add tidak
+# berpengaruh — file workflow ikut ter-commit dan GitHub menolak push-nya.
+name: Unpack upload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the uploaded zip into the repo
+        run: |
+          ls -la ojol-kit.zip
+          unzip -o ojol-kit.zip
+          rm ojol-kit.zip
+          echo "--- repo root after unpack ---"
+          ls -la
+          echo "--- 02_ojol_telat present? ---"
+          test -f src/videos/02_ojol_telat/timeline.ts && echo "02_ojol_telat OK" || (echo "02_ojol_telat MISSING"; exit 1)
+          test -f public/02_ojol_telat/vo_track.mp3 && echo "vo_track OK" || (echo "vo_track MISSING"; exit 1)
+      - name: Commit the unpacked tree (never workflow files)
+        run: |
+          git config user.name "ojol-kit-upload"
+          git config user.email "upload@local"
+          git add -A
+          git reset -q .github/workflows/render-ojol.yml 2>/dev/null || true
+          git checkout -- .github/workflows/render-ojol.yml 2>/dev/null || true
+          git status --short | head -100
+          git commit -m "Letter KIT v1 (02_ojol_telat)" || echo "nothing to commit"
+          git push
