@@ -103,7 +103,7 @@ jobs:
           SCALE: ${{ inputs.scale }}
         run: |
           mkdir -p out/frames-test
-          START=765 END=783 OUTDIR=out/frames-test VIDEO=02_ojol_telat SCALE=$SCALE node scripts/render-frames-kit.mjs
+          VIDEO=02_ojol_telat node scripts/render-frames-kit.mjs out/frames-test 765-783 $SCALE
           ls -la out/frames-test | head -30
           ls out/frames-test | wc -l
       - name: Upload test frames
@@ -154,7 +154,7 @@ jobs:
           FRAMES: ${{ inputs.frames }}
         run: |
           echo "Rendering frames $FRAMES at scale $SCALE"
-          START=${FRAMES%-*} END=${FRAMES#*-} OUTDIR=out/frames-stills VIDEO=02_ojol_telat SCALE=$SCALE node scripts/render-frames-kit.mjs
+          VIDEO=02_ojol_telat node scripts/render-frames-kit.mjs out/frames-stills $FRAMES $SCALE
           ls -la out/frames-stills | head -30
           ls out/frames-stills | wc -l
       - name: Upload stills frames
@@ -220,7 +220,7 @@ jobs:
           SCALE: ${{ inputs.scale }}
         run: |
           mkdir -p out/frames-${{ matrix.label }}
-          START=${{ matrix.start }} END=${{ matrix.end }} OUTDIR=out/frames-${{ matrix.label }} VIDEO=02_ojol_telat SCALE=$SCALE node scripts/render-frames-kit.mjs
+          VIDEO=02_ojol_telat node scripts/render-frames-kit.mjs out/frames-${{ matrix.label }} ${{ matrix.start }}-${{ matrix.end }} $SCALE
           ls out/frames-${{ matrix.label }} | wc -l
       - name: Upload frames ${{ matrix.label }}
         uses: actions/upload-artifact@v4
