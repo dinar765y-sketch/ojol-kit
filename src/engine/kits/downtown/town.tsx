@@ -2,14 +2,15 @@
 // All static geometry is merged into a handful of meshes (one per material) and built once; layout lives in townData.ts.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {hdCanvas as cv} from '../../look/hdcanvas';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {LOOK_SKY, LOOK_RAMP as ramp, lookColor, lookToon, lookHex, LOOK_PREM, X, V5, lookPal, type Tod} from '../../look/look';   // LOOK
 import {drawBrick, drawAsphalt, drawSidewalk} from '../../look/draw';
 import {UNITS, Unit, unitH, GF, FLH, DEPTH, NEAR_Z, FAR_Z, CURB_N, CURB_F, TOWERS, LAMPS_N, LAMPS_F, CLOCK, HYDRANTS, MAILBOX, BINS} from './townData';
 
 const INK = '#241726', FONT = '"Archivo Black", Impact, sans-serif';
-const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const tex = (c: HTMLCanvasElement, rep = false) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+const tex = (c: HTMLCanvasElement, rep = false) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
 const toon = lookToon;   // LOOK: soft ramp + harmonised colours
 

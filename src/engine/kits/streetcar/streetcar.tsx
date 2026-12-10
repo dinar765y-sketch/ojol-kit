@@ -4,6 +4,7 @@
 // dark ink outlines (automatic), canvas-painted textures, all a pure function of the frame.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {hdCanvas as cv} from '../../look/hdcanvas';
 import {lookToon} from '../../look/look';
 import type {CarP} from '../downtown/street';
 export type V3 = [number, number, number];
@@ -11,8 +12,8 @@ export type V3 = [number, number, number];
 const INK = '#241726';
 const FONT = '"Archivo Black", Impact, sans-serif';
 const toon = lookToon;
-const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (t: number) => { t = cl(t); return t * t * (3 - 2 * t); };

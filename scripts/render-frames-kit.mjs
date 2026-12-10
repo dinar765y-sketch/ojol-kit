@@ -93,7 +93,7 @@ const composition = await selectComposition({
   id: "Video",
   browserExecutable,
   chromiumOptions,
-  inputProps: {},
+  inputProps: {exp: "hd"},
 });
 console.log(
   "composition:",
@@ -119,7 +119,7 @@ await renderFrames({
   frameRange,
   browserExecutable,
   chromiumOptions,
-  inputProps: {},
+  inputProps: {exp: "hd"},
   timeoutInMilliseconds: 600000,
   onProgress: ({ renderedFrames, progress }) => {
     if (renderedFrames % 10 === 0 || progress === 1) {

@@ -34,8 +34,8 @@ export function stage(f: number): Stage {
       const a = ride([[0, -14, 14.6], [96, 4, 14.6]], lf, CYAN, ORANGE), b = ride([[0, -19, 14.6], [96, -1, 14.6]], lf, RUST);
       K.push(a, b); P.push(rider('rudi', a, {expr: 'happy'}), rider('koordinator', b, {expr: 'worried'})); break; }
     case 'stop': {
-      const z = 12.6 + 7 * ease(lf / 125), a = park([8, 0, 13.4], 0, CYAN, ORANGE);
-      K.push(a); P.push({who: 'kakek', p: [5.3, 0, z], act: 'tiredWalk', expr: 'worried'}, {who: 'rudi', p: [5.95, 0, z], act: 'walk', expr: 'happy'}); break; }
+      const z = 12.6 + 7 * ease(lf / 125), a = park([8, 0, 13.4], 0, CYAN, ORANGE), b = park([-2, 0, 13.2], 0, RUST);
+      K.push(a, b); P.push({who: 'kakek', p: [5.3, 0, z], act: 'tiredWalk', expr: 'worried'}, {who: 'rudi', p: [5.95, 0, z], act: 'walk', expr: 'happy'}, rider('koordinator', b, {expr: 'surprised'})); break; }
     case 'push': {
       const keys: Key[] = [[0, -3, 15.5], [120, 3, 15.5]], c = ride(keys, lf, ORANGE, undefined, 0.05), x = c.p[0];
       K.push(c); P.push({who: 'rudi', p: [x - 0.95, 0, 15.3], act: 'push', expr: 'happy', dir: 1}, {who: 'ratna', p: [x - 1.45, 0, 15.9], act: 'push', expr: 'tired', dir: 1}); break; }
@@ -43,7 +43,7 @@ export function stage(f: number): Stage {
       K.push(park([0.8, 0, 14.4], Math.PI, CYAN, ORANGE));
       P.push({who: 'pelanggan', p: [-2.2, 0, 12.9], act: 'point', expr: 'angry', talk: true}, {who: 'rudi', p: [-0.3, 0, 13.0], act: 'idle', expr: 'worried'}); break; }
     case 'twist': {
-      K.push(park([4.5, 0, 14.4], Math.PI, CYAN, ORANGE));
+      K.push(park([0.8, 0, 14.4], Math.PI, CYAN, ORANGE));
       P.push({who: 'pelanggan', p: [-2.2, 0, 12.9], ...seq(lf, [[0, 'idle', 'surprised'], [45, 'shrug', 'happy']])}, {who: 'rudi', p: [-0.3, 0, 13.0], act: 'idle', expr: 'surprised'},
         {who: 'kakek', p: [4 - 2.8 * ease(lf / 40), 0, 12.9], act: lf < 40 ? 'tiredWalk' : 'present', expr: 'happy'}); break; }
     case 'end': { const c = park([0, 0, 14.6], Math.PI, CYAN, ORANGE); K.push(c); P.push(rider('rudi', c, {...seq(lf, [[0, 'idle', 'happy'], [70, 'wink', 'smug']]), gaze: 'cam'})); break; }

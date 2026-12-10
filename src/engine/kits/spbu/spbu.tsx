@@ -5,14 +5,15 @@
 // delivery box), Can (20 L test can), Doc (berita acara + PAS stamp), PoliceCar. Static scenery: <SpbuWorld/> and <GudangInside/>.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {hdCanvas as cv} from '../../look/hdcanvas';
 import {LOOK_RAMP as ramp, lookToon} from '../../look/look';
 import {drawAsphalt, drawSidewalk, drawPegboard, drawWood, rep} from '../../look/draw';
 import {Car, type CarP} from '../downtown/street';
 import {PUMPS, CANOPY, CABLE_PTS, ZONES, fmtRp, fmtL, type V3} from './spbuData';
 
 const INK = '#241726', FONT = '"Archivo Black", Impact, sans-serif', toon = lookToon;
-const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 20), sph = new THREE.SphereGeometry(1, 16, 12), plane = new THREE.PlaneGeometry(1, 1), circ = new THREE.CircleGeometry(1, 24);
 
 // ---------- painted textures (cached) ----------

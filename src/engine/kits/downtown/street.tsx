@@ -2,6 +2,7 @@
 // Reusable for any 1930s street story.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {hdCanvas as cv} from '../../look/hdcanvas';
 import {LOOK_RAMP as ramp, lookToon} from '../../look/look';   // LOOK
 
 export type V3 = [number, number, number];
@@ -15,8 +16,8 @@ export type Things = {table?: {p: V3; k?: number; chairs?: number[]; lift?: numb
 
 const toon = lookToon;   // LOOK
 const INK = '#241726';
-const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+const tex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const FONT = '"Archivo Black", Impact, sans-serif';
 
 // ---------- painted textures ----------

@@ -16,6 +16,9 @@ import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
+import * as STORY_LOOK from '@story/look';
+/** v2.3: optional per-video list of key words drawn in yellow in the caption (export const HILITE = ['karcis', ...] in the video's look.ts; empty = all white) */
+const HILITE: string[] = ((STORY_LOOK as any).HILITE as string[] | undefined) ?? [];
 import {INTERIOR} from '@story/look';
 import * as STORY_LOOK from '@story/look';   // optional per-video exports: LAMPS (glow sprites), SHAFTS (light shafts [x, z])
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
@@ -142,14 +145,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
-  // FIX 2026-12-08 (proven on Letter kit): the Post cleanup crashed chunks
-  // crossing dissolve boundaries (fx.ink.dispose / LensBlur.pre.dispose
-  // missing at overlay unmount). Never let cleanup throw in a render.
-  useEffect(() => () => {
-    try { fx.ink.dispose?.(); } catch {}
-    try { fx.lens.dispose?.(); } catch {}
-    try { fx.ao.dispose?.(); } catch {}
-  }, [fx]);
+  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={4}>
       <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
@@ -165,12 +161,14 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
+  const parts = WORDS.slice(a, b + 1).map((w) => w[0].replace(/["\u201d\u201c]/g, '').toLowerCase());
   const k = width / 1080;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>
+      {parts.map((w, i) => <span key={i} style={HILITE.includes(w.replace(/[.,:;!?]/g, '')) ? {color: '#FFD43B'} : undefined}>{w}{i < parts.length - 1 ? ' ' : ''}</span>)}
+    </div>
   );
 };
 

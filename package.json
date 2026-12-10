@@ -9,7 +9,11 @@
     "still:full": "REMOTION_LOOK=full remotion still src/index.ts Preview out/still_full.png --frame=60",
     "preview:full": "REMOTION_LOOK=full remotion render src/index.ts Preview out/preview_full.mp4",
     "gates:ojol": "tsx --tsconfig src/videos/02_ojol_telat/tsconfig.json src/engine/check/gates.ts",
-    "analyze": "python3 src/engine/tools/analyze_reference.py"
+    "analyze": "python3 src/engine/tools/analyze_reference.py",
+    "measure": "python3 src/engine/tools/measure_reference.py",
+    "check:output": "python3 src/engine/tools/check_output.py",
+    "check:brief": "python3 src/engine/tools/check_brief.py",
+    "palette": "python3 src/engine/tools/palette_of.py"
   },
   "dependencies": {
     "@fontsource/archivo-black": "^5.3.0",
