@@ -1,5 +1,5 @@
 # Render Ojol KIT ("The letter that built King Kullen" — Michael Cullen,
-# 02_ojol_telat, 49.95 s, 1061 frames, 1080x1920 @30fps) di GitHub Actions — GRATIS.
+# 02_ojol_telat, 1404 frames, 1080x1920 @30fps) di GitHub Actions — GRATIS.
 #
 # Adaptasi dari pola render-sliced-bread.yml yang TERBUKTI (repo
 # dinar765y-sketch/sliced-bread-kit, 8 Des 2026: test lolos, full 12/12 job,
@@ -11,9 +11,10 @@
 #     concurrency 2; tanpa inputProps DPR — kit tidak memakai DPR prop).
 #   - Test = 19 frame 765-783 (shot KULLEN: 2 toko KULLEN, CULLEN berdiri,
 #     letter KULLEN, 774 = frame tengah).
-#   - Full = 12 job paralel, ~130 frame tiap chunk (total 1061 frame).
+#   - Full = 12 job paralel, 117 frame tiap chunk, menutup frame 0-1403
+#     (total 1404 frame).
 #   - Output = frame JPEG per chunk (bukan mp4); stitch + mux narasi
-#     dilakukan lokal dengan public/02_ojol_telat/vo_track.mp3 (49,95 dtk).
+#     dilakukan lokal dengan public/02_ojol_telat/vo_track.mp3.
 #
 # Cara pakai:
 #   1. Push repo ini (termasuk src/videos/02_ojol_telat/ + workflow ini) ke main.
@@ -22,8 +23,8 @@
 #      LIHAT frame 774 di artifact: harus 2 toko KULLEN + CULLEN berdiri +
 #      letter KULLEN, BUKAN biru polos.
 #   3. Kalau test lolos, Run workflow > mode: full, chunk_set: all —
-#      12 job paralel, total dinding ~20-30 menit.
-#   4. Download 12 artifact ojol-c01..c12, gabung jadi 1061 frame,
+#      12 job paralel.
+#   4. Download 12 artifact ojol-c01..c12, gabung jadi 1404 frame,
 #      stitch 30fps + mux vo_track.mp3 jadi LETTER-KIT.mp4.
 #
 # TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
@@ -34,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 19 frame 765-783 (shot KULLEN); full = 12 rentang paralel, 1061 frame; stills = rentang frames di bawah"
+        description: "test = 19 frame 765-783 (shot KULLEN); full = 12 rentang paralel, 1404 frame (0-1403); stills = rentang frames di bawah"
         required: true
         default: test
         type: choice
@@ -174,18 +175,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: c01, start: 0,    end: 129,  tag: ojol-c01 }
-          - { label: c02, start: 130,  end: 259,  tag: ojol-c02 }
-          - { label: c03, start: 260,  end: 389,  tag: ojol-c03 }
-          - { label: c04, start: 390,  end: 519,  tag: ojol-c04 }
-          - { label: c05, start: 520,  end: 649,  tag: ojol-c05 }
-          - { label: c06, start: 650,  end: 779,  tag: ojol-c06 }
-          - { label: c07, start: 780,  end: 909,  tag: ojol-c07 }
-          - { label: c08, start: 910,  end: 1019, tag: ojol-c08 }
-          - { label: c09, start: 1020, end: 1060, tag: ojol-c09 }
-          - { label: c10, start: 0,    end: 129,  tag: ojol-c10 }
-          - { label: c11, start: 0,    end: 129,  tag: ojol-c11 }
-          - { label: c12, start: 0,    end: 129,  tag: ojol-c12 }
+          - { label: c01, start: 0,    end: 116,  tag: ojol-c01 }
+          - { label: c02, start: 117,  end: 233,  tag: ojol-c02 }
+          - { label: c03, start: 234,  end: 350,  tag: ojol-c03 }
+          - { label: c04, start: 351,  end: 467,  tag: ojol-c04 }
+          - { label: c05, start: 468,  end: 584,  tag: ojol-c05 }
+          - { label: c06, start: 585,  end: 701,  tag: ojol-c06 }
+          - { label: c07, start: 702,  end: 818,  tag: ojol-c07 }
+          - { label: c08, start: 819,  end: 935,  tag: ojol-c08 }
+          - { label: c09, start: 936,  end: 1052, tag: ojol-c09 }
+          - { label: c10, start: 1053, end: 1169, tag: ojol-c10 }
+          - { label: c11, start: 1170, end: 1286, tag: ojol-c11 }
+          - { label: c12, start: 1287, end: 1403, tag: ojol-c12 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
